@@ -34,13 +34,10 @@ def get_tasks(db:Session=Depends(get_db)):
 
 @app.get("/task/{task_id}")
 def get_task_by_id(task_id:int,db=Depends(get_db)):
-    for task in db:
-        if task["id"] == task_id:
-            return task
-        else:
-            return {
-                HTTPException(detail="Enter a valid task_id",status_code=status.HTTP_404_NOT_FOUND)
-            }
+    task=db.query(Task).filter(Task.id == task_id).first()
+    if not task:
+        raise HTTPException(detail="Enter valid id" ,status_code=status.HTTP_404_NOT_FOUND)
+    return task
 
 @app.post("/task-add")
 def task_add(task:Taskcreate,db:Session=Depends(get_db)):
